@@ -20,6 +20,9 @@
  *    abrir pop-ups mesmo sem gesto.
  *  - Contadores (sessão e por aba) e registro dos últimos eventos
  *    para o painel "Proteções".
+ *  - 1.9.7: alvos de LOGIN/identidade (lista de authhosts.js) passam
+ *    mesmo SEM gesto — a janela de 1000 ms do gesto não cobre OAuth
+ *    que abre o pop-up de forma assíncrona (>1 s após o clique).
  *
  * Nada aqui acessa o Electron: o núcleo é puro e testável em unitários.
  * O main.js injeta as decisões no handler de janelas de cada aba.
@@ -27,6 +30,7 @@
 'use strict';
 
 const { normalizeHostname } = require('../shared/validation');
+const { isAuthHost } = require('./authhosts');   // 1.9.7: OAuth/SSO
 
 function hostOf(url) {
   try { return new URL(url).hostname.toLowerCase(); } catch (e) { return ''; }
@@ -73,6 +77,9 @@ function createPopupBlocker(opts = {}) {
     // Allowlist: site de destino OU site de origem autorizado.
     if (allowHit(target)) return { allow: true, reason: 'allowlist', host };
     if (allowHit(req.sourceHost)) return { allow: true, reason: 'allowlist', host };
+    // 1.9.7: OAuth/SSO — provedor de identidade nunca é "sem-interação"
+    // (paridade com o authFlow do setWindowOpenHandler no main.js).
+    if (isAuthHost(target)) return { allow: true, reason: 'login', host };
     // Gesto real do usuário (clique/tecla) → permitido.
     if (req.userGesture === true) return { allow: true, reason: 'interacao', host };
 

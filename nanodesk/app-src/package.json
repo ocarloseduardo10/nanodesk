@@ -1,7 +1,7 @@
 {
   "name": "nanodesk",
   "productName": "NanoDesk",
-  "version": "1.9.6",
+  "version": "1.9.7",
   "description": "Navegador Electron ultraleve e privado: sessão 100% em memória, abas WebContentsView com sandbox, sessões isoladas (contêineres), perfil local opcional, bloqueador nativo + EasyList/EasyPrivacy (Ghostery) + StevenBlack hosts, limpeza de parâmetros de rastreamento (ClearURLs), anti-fingerprinting (CanvasBlocker), pop-ups (Popup-Blocker-Pro) e redirecionamentos (RedirectGuard), Security Gateway com análise de URLs e quarentena de downloads (ClamAV embutido + YARA + scanner nativo SHA-256/PE/strings), Network Manager (VPN, Tor SOCKS auto-start, DoH), leitores PDF (pdf.js) e EPUB/MOBI/FB2/CBZ (foliate-js), histórico pesquisável, favoritos com pastas/etiquetas, cofre de senhas NATIVO (AES-256-GCM + PBKDF2, sem CLI externa), LibreTranslate. 1.8.9: cofre de senhas embutido substitui a ponte por CLI do Bitwarden — cripto nativa (PBKDF2 600k + AES-256-GCM), auto-fill por botão flutuante + atalho, prompt de salvar credenciais após login, autolock por inatividade. 1.8.8: ClamAV embutido, scanner nativo, noredirect, cosmetic-cleanup, popup-blocker-strict, page-security, Tor auto-start, yt-dlp MP4, SponsorBlock, Consent-O-Matic, LanguageTool, LibraryTranslate. 1.9.6: download em lote respeita a sessão da aba (Tor/contêiner) — motores externos só com proxy Tor validado, sem fallback direto; camada CENTRAL de segurança para TODOS os engines (limites, destino, magic bytes, ClamAV/YARA, quarentena via Security Gateway).",
   "main": "src/main/main.js",
   "license": "MIT",

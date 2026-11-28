@@ -17,6 +17,14 @@
  *
  * O main.js decide quando injetar (setting `popupBlockerStrict`).
  *
+ * 1.9.7: alvos de LOGIN/identidade (OAuth/SSO — accounts.google.com,
+ * login.microsoftonline.com, appleid.apple.com, github.com…) passam
+ * pelos hooks de window.open/anchor/form — paridade com a isenção
+ * authFlow do setWindowOpenHandler (main.js) e com authhosts.js. Sem
+ * isso, o "Entrar com Google" em pop-up morria AQUI (o window.open
+ * devolvia null sem nunca chegar ao processo principal) e o login
+ * falhava em todo site que usa OAuth em pop-up.
+ *
  * Núcleo puro: monta o script — testável sem Electron.
  */
 'use strict';
@@ -54,6 +62,19 @@ function buildScript(opts) {
   function blocked(reason, url) {
     try { document.dispatchEvent(new CustomEvent('nd-popup-blocked', { detail: { reason: reason, url: String(url || '').slice(0, 240) } })); } catch (_) {}
   }
+  // 1.9.7: provedores de LOGIN/identidade (OAuth/SSO) não são pop-up de
+  // anúncio — espelha authhosts.js; paridade com o authFlow do main.js.
+  var AUTH_HOSTS = ['accounts.google.com','accounts.google.com.br','accounts.youtube.com','myaccount.google.com','consent.google.com','consent.youtube.com','play.google.com','login.microsoftonline.com','login.live.com','login.microsoft.com','appleid.apple.com','idmsa.apple.com','github.com','gitlab.com','login.yahoo.com','id.atlassian.com','auth0.com','okta.com','login.salesforce.com','paypal.com','mercadopago.com.br','mercadolivre.com.br'];
+  function authTarget(u) {
+    try {
+      var h = new URL(u, location.href).hostname.toLowerCase().replace(/\.$/, '');
+      for (var i = 0; i < AUTH_HOSTS.length; i++) {
+        var d = AUTH_HOSTS[i];
+        if (h === d || h.slice(-(d.length + 1)) === '.' + d) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
   // 1) window.open — BLOQUEIA TUDO, mesmo com user gesture.
   //    Exceção: same-origin / about:blank / blob: (necessário para app legit).
   var nativeOpen = window.open;
@@ -68,6 +89,10 @@ function buildScript(opts) {
           // devolvemos null em modo agressivo; no padrão permitimos só se same-origin implícito
           if (AGGRESSIVE) { blocked('empty', s); return null; }
           return nativeOpen ? nativeOpen.call(window, 'about:blank', name || '', features || '') : null;
+        }
+        if (authTarget(s)) {
+          // 1.9.7: OAuth/SSO — deixa o Electron decidir (authFlow no main vira aba)
+          return nativeOpen ? nativeOpen.call(window, s, name || '', features || '') : null;
         }
         if (sameOrigin(s)) {
           // same-origin: deixa o Electron decidir (setWindowOpenHandler vira aba interna)
@@ -84,7 +109,7 @@ function buildScript(opts) {
     var nativeClick = proto.click;
     proto.click = function () {
       try {
-        if (this && this.target && /_blank/i.test(this.target) && this.href && !sameOrigin(this.href)) {
+        if (this && this.target && /_blank/i.test(this.target) && this.href && !sameOrigin(this.href) && !authTarget(this.href)) {
           blocked('anchor-click', this.href);
           return;
         }
@@ -98,7 +123,7 @@ function buildScript(opts) {
     var nativeSubmit = fproto.submit;
     fproto.submit = function () {
       try {
-        if (this && this.target && /_blank/i.test(this.target) && this.action && !sameOrigin(this.action)) {
+        if (this && this.target && /_blank/i.test(this.target) && this.action && !sameOrigin(this.action) && !authTarget(this.action)) {
           blocked('form-submit', this.action);
           return;
         }
@@ -137,7 +162,7 @@ function buildScript(opts) {
     HTMLAnchorElement.prototype.dispatchEvent = function (ev) {
       try {
         if (ev && ['click','auxclick','dblclick'].indexOf(ev.type) !== -1 &&
-            this.target && /_blank/i.test(this.target) && this.href && !sameOrigin(this.href)) {
+            this.target && /_blank/i.test(this.target) && this.href && !sameOrigin(this.href) && !authTarget(this.href)) {
           blocked('anchor-dispatch', this.href);
           return false;
         }

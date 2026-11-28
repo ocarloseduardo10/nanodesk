@@ -1,6 +1,15 @@
-# NanoDesk 1.9.3 — Navegador ultraleve, privado e auditável
+# NanoDesk 1.9.7 — Navegador ultraleve, privado e auditável
 
-> **Versão atual: 1.9.3.** Histórico completo em `CHANGELOG.md`. Resumo desde a 1.7.3:
+> **Versão atual: 1.9.7.** Histórico completo em `CHANGELOG.md`. Resumo desde a 1.7.3:
+> - **1.9.7** — Correções de compatibilidade reportadas em uso real: **login Google em
+>   pop-up** (OAuth/SSO) falhava em vários sites — o script do popup-blocker estrito
+>   bloqueava o `window.open` antes da isenção de fluxo de login do processo principal,
+>   e a janela de gesto de 1 s perdia OAuth assíncrono; agora provedores de identidade
+>   passam (o pop-up continua virando aba). E o **PopUpOFF nativo não mata mais apps
+>   SPA** (caso z.ai: sem clique, digitação nem menu) — o padrão tinha virado agressivo
+>   por desvio do port; voltou a ser MODERADO (como a extensão original), o modo
+>   agressivo não esconde contêineres com campos editáveis e apps de chat/IA entraram
+>   na whitelist.
 > - **1.8.x** — auditoria de segurança: cofre (casamento de host estrito), Tor + yt-dlp/ClamAV sem vazar o IP,
 >   SponsorBlock k-anônimo (desligado por padrão), Fuses do Electron, instaladores seguros.
 > - **1.9.0** — **Arquivar página** (arquivo único `.html`, nativo e privado) — `ARQUIVAR-PAGINA.md`.

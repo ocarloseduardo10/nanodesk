@@ -408,7 +408,7 @@ const DEFAULT_SETTINGS = {
   malwareSiteBlock: true,        // bloqueia hosts na StevenBlack (malware) ANTES de navegar
   popupBlockerStrict: true,      // 1.8.8: popup-blocker strict (bloqueia TODOS, schomery-style)
   popupBlockerAggressive: false, // 1.8.8: modo agressivo (bloqueia até same-origin em alguns casos)
-  overlayBlockerMode: 'hard',    // 1.9.6-e: PopUpOFF nativo (off|delicate|easy|hard) — modais/overlays
+  overlayBlockerMode: 'easy',    // 1.9.7: PopUpOFF nativo — padrão MODERADO (como a extensão; hard matava apps SPA — z.ai). off|delicate|easy|hard
   // ---- 1.8.9: cofre de senhas NATIVO (substitui CLI bw) ----
   // 1.9.6-b (P1): modo de PRIVACIDADE RIGOROSA por padrão — o cofre vem
   // DESLIGADO e, quando o usuário liga explicitamente, nasce EFÊMERO (só

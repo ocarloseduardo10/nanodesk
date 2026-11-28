@@ -1,7 +1,28 @@
-NANODESK 1.9.6-b — PRIVACIDADE RIGOROSA POR PADRÃO + INTEGRIDADE DE DOWNLOADS
+NANODESK 1.9.7 — CORREÇÕES DE COMPATIBILIDADE: LOGIN GOOGLE (OAUTH) E APPS SPA
 =====================================================================
 Este topo descreve o COMPORTAMENTO ATUAL. O histórico das versões
-anteriores (1.9.3 e mais antigas) está marcado no fim do cabeçalho.
+anteriores (1.9.6-b e mais antigas) está nas seções abaixo.
+
+== O QUE MUDOU NA 1.9.7 ==
+1. LOGIN GOOGLE EM POP-UP (OAuth/SSO) — "alguns logins falhavam": o
+   script do popup-blocker ESTRTITO interceptava window.open na página
+   e devolvia null para alvos cross-origin ANTES de o processo principal
+   avaliar o fluxo de login (que já tem isenção desde a 1.9.2) — o botão
+   "Entrar com Google" morria em todo site com OAuth em pop-up. Agora
+   alvos de identidade (accounts.google.com, login.microsoftonline.com,
+   appleid.apple.com, github.com…) passam, no script E no bloqueador do
+   processo (a janela de gesto de 1 s não cobria OAuth assíncrono). O
+   pop-up continua virando ABA — nada de janela nativa.
+2. POPUP-OFF NATIVO PAROU DE MATAR APPS SPA (caso z.ai: sem clique, sem
+   digitação, sem menu) — o padrão do port era o modo AGRESSIVO (esconde
+   TODO elemento position:fixed/sticky), mas a extensão original é
+   "moderate by default". Padrão agora = MODERADO; o modo agressivo não
+   esconde mais contêineres que têm campos editáveis (input/textarea/
+   select/contenteditable); apps de chat/IA (z.ai, ChatGPT, Claude,
+   Perplexity, Poe, DeepSeek, Grok…) entraram na whitelist, como
+   discord/telegram já estavam. O modo continua configurável
+   (desligado/delicado/moderado/agressivo) e as configurações seguem
+   100% voláteis — o novo padrão vale no próximo boot, sem migração.
 
 == O QUE MUDOU NA 1.9.6-b ==
 1. COFRE DE SENHAS — DESLIGADO por padrão (privacidade rigorosa). Ao

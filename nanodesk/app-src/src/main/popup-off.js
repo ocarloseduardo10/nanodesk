@@ -32,9 +32,16 @@
  *   - o modo "restaurar conteúdo" (findHidden/unhide, opt-in por site
  *     na extensão) não é exposto nesta rodada (fica como código morto
  *     fiel, desligado) — o comportamento padrão da extensão não muda.
+ *   - 1.9.7: o padrão do NanoDesk é o modo MODERADO (a extensão é
+ *     "moderate by default"; o port tinha colocado hard) e o modo hard
+ *     NÃO esconde mais elementos fixed/sticky que contêm campos
+ *     editáveis (input/textarea/select/contenteditable) — apps SPA
+ *     (chat.z.ai, ChatGPT, Claude…) montam a UI inteira em fixed e
+ *     antes eram mortos pelo modo agressivo. Whitelist recebe os apps
+ *     de chat/IA (mesma razão de discord/telegram na lista original).
  *
  * O main.js decide quando injetar (setting `overlayBlockerMode`:
- * off | delicate | easy | hard, padrão hard).
+ * off | delicate | easy | hard, padrão easy).
  *
  * Núcleo puro: monta o script — testável sem Electron.
  */
@@ -93,6 +100,11 @@ const POPUP_WHITELIST = new Set([
   'www.vivo.com', 'lolesports.com', 'aliexpress.ru',
   'www.aliexpress.com', 'whatsapp.com', 'www.twitch.tv',
   'www.fandom.com', 'www.microsoft.com', 'localhost',
+  // 1.9.7: apps de chat/IA — UI inteira em position:fixed (portais
+  // React), mesma razão de discord.com/web.telegram.org acima.
+  'z.ai', 'chatgpt.com', 'chat.openai.com', 'claude.ai',
+  'perplexity.ai', 'poe.com', 'deepseek.com', 'grok.com',
+  'chat.mistral.ai', 'character.ai', 'you.com',
   // "moderate by default" na extensão — portado como whitelist de easy:
   // nessas redações a extensão usa o modo moderado mesmo no auto.
   'www.economist.com', 'www.reviewjournal.com', 'www.bostonglobe.com',
@@ -124,13 +136,13 @@ function whitelisted(hostname) {
 
 /**
  * (puro) Modo efetivo para um host. 'whitelist' = não injetar;
- * 'off' = setting desligado; inválido cai no padrão (hard).
+ * 'off' = setting desligado; inválido cai no padrão (easy).
  */
 function modeForHost(hostname, settings) {
   const mode = settings && typeof settings.get === 'function'
-    ? String(settings.get('overlayBlockerMode', 'hard') || 'hard').toLowerCase()
-    : 'hard';
-  if (!VALID_MODES.has(mode) || mode === 'off') return mode === 'off' ? 'off' : 'hard';
+    ? String(settings.get('overlayBlockerMode', 'easy') || 'easy').toLowerCase()
+    : 'easy';
+  if (!VALID_MODES.has(mode) || mode === 'off') return mode === 'off' ? 'off' : 'easy';
   if (whitelisted(hostname)) return 'whitelist';
   return mode;
 }
@@ -168,6 +180,17 @@ function buildScript(mode) {
     return !(element.nodeName === 'SCRIPT' || element.nodeName === 'HEAD' ||
              element.nodeName === 'BODY' || element.nodeName === 'HTML' ||
              element.nodeName === 'STYLE');
+  };
+
+  /* ADAPTAÇÃO NanoDesk (1.9.7): contém campo editável? Apps SPA montam
+   * a UI inteira em fixed/sticky — esconder um contêiner com input/
+   * textarea/contenteditable mata o app inteiro (caso z.ai: não dava
+   * para clicar, digitar nem abrir o menu). Banners com campo de e-mail
+   * escapam deste corte — fechamento manual, tradeoff aceito. */
+  var EDITABLE_SEL = 'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]';
+  var hasEditable = function (element) {
+    try { return !!(element.querySelector && element.querySelector(EDITABLE_SEL)); }
+    catch (e) { return false; }
   };
 
   /* palavras proibidas — porta EXATA de forbWordsEasy (helpers.js) */
@@ -405,6 +428,7 @@ function buildScript(mode) {
         if (elemPosStyle === 'fixed' || elemPosStyle === 'sticky') {
           if (checkToConvertToStatic(element)) return;
           if (element.getAttribute('data-popupoff') === 'notification') return;
+          if (hasEditable(element)) return;   // 1.9.7: UI de app SPA (caso z.ai)
           if (getStyle(element, 'display') !== 'none')
             element.setAttribute('data-popupoff', 'bl');
           setPropImp(element, 'display', 'none');
