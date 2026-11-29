@@ -20,6 +20,11 @@ nanodesk/*.asar.new
 nanodesk/*.asar.new.unpacked/
 nanodesk/*.asar.unpacked/
 nanodesk/app-src/release/
+# Binários de mídia (yt-dlp/ffmpeg): ficam FORA do git — entram só no
+# empacotamento (release/NanoDesk-win32-x64/resources/bin/) ou como asset
+# da Release. Em modo dev, crie app-src/resources/bin/ localmente: a pasta
+# é ignorada abaixo para nunca ser commitada por acidente.
+nanodesk/app-src/resources/bin/
 
 # ==== Área de testes/auditoria interna (pedido: não publicar) ====
 nanodesk/app-src/tests/
