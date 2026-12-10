@@ -24,7 +24,7 @@
     "electron-dl": "5.0.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.1",
+    "@playwright/test": "^1.65.2",
     "electron": "45.4.1",
     "electron-packager": "17.1.2",
     "rcedit": "^4.0.1",
